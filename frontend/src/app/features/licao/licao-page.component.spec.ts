@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { of } from 'rxjs';
 
@@ -8,6 +8,7 @@ import { AuthService } from '../../services/auth.service';
 import { LicoesService } from '../../services/licoes.service';
 import { LicaoDetalhe } from '../../models/licao';
 import { LicaoPageComponent } from './licao-page.component';
+
 
 const mockLicaoHtml: LicaoDetalhe = {
   id: 1,
@@ -116,6 +117,12 @@ const mockLicaoJs: LicaoDetalhe = {
   ],
 };
 
+const mockLicaoComImagem: LicaoDetalhe = {
+  ...mockLicaoHtml,
+  id: 3,
+  exemploCodigo: '<img src="livro.jpg" alt="Livro aberto sobre uma mesa">',
+};
+
 describe('LicaoPageComponent', () => {
   let fixture: ComponentFixture<LicaoPageComponent>;
   let component: LicaoPageComponent;
@@ -156,7 +163,10 @@ describe('LicaoPageComponent', () => {
             updateXpTotal: vi.fn(),
           },
         },
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => '1' } } } },
+        {
+          provide: ActivatedRoute,
+          useValue: { paramMap: of(convertToParamMap({ id: '1' })) },
+        },
       ],
     }).compileComponents();
 
@@ -172,11 +182,29 @@ describe('LicaoPageComponent', () => {
     expect(text).toContain('Apresenta um título de nível 1 seguido por um parágrafo');
   });
 
+  it('mostra material didático e desafio na mesma tela', () => {
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('HTML organiza o conteúdo através de elementos');
+    expect(text).toContain('Qual tag cria o título principal de uma página?');
+    expect(fixture.nativeElement.querySelector('.action-bar')).not.toBeNull();
+  });
+
   it('exibe pré-visualização renderizada protegida em iframe com sandbox sem scripts para HTML/CSS', () => {
-    const iframe = fixture.nativeElement.querySelector('.example-preview-container iframe') as HTMLIFrameElement;
+    const iframe = fixture.nativeElement.querySelector('.side-card iframe') as HTMLIFrameElement;
     expect(iframe).not.toBeNull();
     expect(iframe.getAttribute('sandbox')).toBe('');
     expect(iframe.srcdoc).toContain('<h1>Título</h1>');
+  });
+
+  it('troca imagens do exemplo por placeholder com o texto alternativo no preview', () => {
+    mockLicoesService.licaoAtual.set(mockLicaoComImagem);
+    fixture.detectChanges();
+
+    const iframe = fixture.nativeElement.querySelector('.side-card iframe') as HTMLIFrameElement;
+    expect(iframe).not.toBeNull();
+    expect(iframe.srcdoc).not.toContain('<img');
+    expect(iframe.srcdoc).toContain('nt-img');
+    expect(iframe.srcdoc).toContain('Livro aberto sobre uma mesa');
   });
 
   it('não executa código JavaScript nem renderiza iframe para lições de JS', () => {
@@ -199,7 +227,7 @@ describe('LicaoPageComponent', () => {
     expect(textarea).not.toBeNull();
     expect(textarea.value).toBe('<p>Meu código inicial</p>');
 
-    const liveIframe = fixture.nativeElement.querySelector('.live-preview-frame') as HTMLIFrameElement;
+    const liveIframe = fixture.nativeElement.querySelector('.live-preview-box iframe') as HTMLIFrameElement;
     expect(liveIframe).not.toBeNull();
     expect(liveIframe.getAttribute('sandbox')).toBe('');
     expect(liveIframe.srcdoc).toContain('<p>Meu código inicial</p>');
@@ -291,6 +319,28 @@ describe('LicaoPageComponent', () => {
 
     expect(component.feedback()?.acertou).toBe(false);
     expect(component.feedback()?.dica).toBe('Lembre-se da tag h1.');
-    expect(fixture.nativeElement.querySelector('.action-row .btn-success')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.btn-continue')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.confetti-layer')).toBeNull();
+  });
+
+  it('libera o botão Continuar apenas quando a resposta está correta', () => {
+    mockLicoesService.verificarResposta.mockReturnValue(
+      of({
+        acertou: true,
+        xpGanho: 10,
+        explicacao: 'h1 é o título principal.',
+        dica: null,
+        xpTotal: 50,
+        licao: null,
+      }),
+    );
+
+    component.selecionarOpcao(101);
+    component.verificarResposta();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.btn-continue')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.confetti-layer')).not.toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('.confetti-piece').length).toBe(120);
   });
 });

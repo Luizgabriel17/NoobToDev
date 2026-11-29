@@ -1,35 +1,38 @@
 <header class="lesson-topbar">
-  <div class="container d-flex align-items-center justify-content-between gap-3 py-3">
-    <button type="button" class="btn btn-outline-light btn-sm" (click)="voltarParaTrilha()">
-      ← Voltar à trilha
+  <div class="container lesson-shell d-flex align-items-center justify-content-between gap-3 py-3">
+    <button type="button" class="back-link" (click)="voltarParaTrilha()">
+      <span class="back-arrow" aria-hidden="true">←</span>
+      Voltar à trilha
     </button>
 
     <div class="d-flex align-items-center gap-2">
-      <span class="badge bg-light text-dark">XP {{ usuario()?.xpTotal ?? 0 }}</span>
-      <button type="button" class="btn btn-light btn-sm" (click)="sair()">Sair</button>
+      <span class="xp-pill">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" /></svg>
+        XP {{ usuario()?.xpTotal ?? 0 }}
+      </span>
+      <button type="button" class="btn btn-sair btn-sm" (click)="sair()">Sair</button>
     </div>
   </div>
 </header>
 
-<main class="container lesson-shell py-4">
+<main class="container lesson-shell lesson-main pt-4">
   <div *ngIf="loading()" class="loading-box">
-    <div class="spinner-border text-primary" role="status" aria-label="Carregando lição"></div>
+    <div class="spinner-border" role="status" aria-label="Carregando lição"></div>
     <span>Carregando lição...</span>
   </div>
 
-  <div *ngIf="error()" class="alert alert-warning" role="alert">
-    {{ error() }}
-  </div>
+  <div *ngIf="error()" class="alert alert-warning" role="alert">{{ error() }}</div>
 
   <ng-container *ngIf="!loading() && licao() as currentLicao">
-    <!-- Resultado final da lição -->
+
+    <!-- ===== Resultado final ===== -->
     <div *ngIf="resultadoFinal(); else desafioTemplate" class="result-card" role="region" aria-label="Resultado da lição">
-      <div class="result-badge">Resultado</div>
+      <span class="result-badge">Resultado</span>
       <h1>Lição concluída</h1>
       <p class="summary-text">
-        Você acertou {{ resultadoFinal()?.acertos ?? 0 }} de
-        {{ resultadoFinal()?.total ?? 0 }} desafios.
+        Você acertou {{ resultadoFinal()?.acertos ?? 0 }} de {{ resultadoFinal()?.total ?? 0 }} desafios.
       </p>
+
       <div class="result-metrics">
         <div class="metric-card">
           <span class="metric-label">XP ganho</span>
@@ -41,14 +44,12 @@
         </div>
       </div>
 
-      <div class="result-actions d-flex flex-wrap gap-3 justify-content-center mt-4">
-        <button type="button" class="btn btn-primary btn-lg" (click)="voltarParaTrilha()">
-          Voltar à trilha
-        </button>
+      <div class="d-flex flex-wrap gap-3 justify-content-center mt-4">
+        <button type="button" class="btn btn-game btn-lg" (click)="voltarParaTrilha()">Voltar à trilha</button>
         <button
           *ngIf="resultadoFinal()?.proximaLicaoId"
           type="button"
-          class="btn btn-outline-primary btn-lg"
+          class="btn btn-ghost btn-lg"
           (click)="continuar()"
         >
           Próxima lição
@@ -56,133 +57,125 @@
       </div>
     </div>
 
-    <!-- Template dos desafios -->
+    <!-- ===== Lição: material + desafio na mesma tela ===== -->
     <ng-template #desafioTemplate>
-      <div class="lesson-card">
-        <!-- Cabeçalho da lição e barra de progresso -->
-        <div
-          class="lesson-progress-header d-flex flex-column flex-md-row justify-content-between align-items-start gap-3 mb-4"
-        >
-          <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
-              <span class="eyebrow mb-0">{{ currentLicao.moduloTitulo }}</span>
-              <span
-                *ngIf="currentLicao.tipo !== 'CONTEUDO'"
-                class="badge"
-                [ngClass]="{
-                  'bg-purple-subtle text-purple border border-purple': currentLicao.tipo === 'PROJETO',
-                  'bg-teal-subtle text-teal border border-teal': currentLicao.tipo === 'REVISAO'
-                }"
-              >
-                {{ getLicaoTipoLabel(currentLicao.tipo) }}
-              </span>
-            </div>
-            <h1>{{ currentLicao.titulo }}</h1>
-          </div>
-          <div class="progress-summary">
-            <div class="progress-label">
-              <span>Desafio {{ indiceAtual() + 1 }}</span>
-              <span>{{ indiceAtual() + 1 }}/{{ currentLicao.desafios.length }}</span>
-            </div>
-            <div
-              class="progress"
-              role="progressbar"
-              [attr.aria-valuenow]="indiceAtual() + 1"
-              aria-valuemin="1"
-              [attr.aria-valuemax]="currentLicao.desafios.length"
-              aria-label="Progresso da lição"
-            >
-              <div
-                class="progress-bar"
-                [style.width.%]="((indiceAtual() + 1) / currentLicao.desafios.length) * 100"
-              ></div>
-            </div>
-          </div>
+
+      <!-- Progresso em segmentos -->
+      <div
+        class="step-progress"
+        role="progressbar"
+        [attr.aria-valuenow]="indiceAtual() + 1"
+        aria-valuemin="1"
+        [attr.aria-valuemax]="currentLicao.desafios.length"
+        aria-label="Progresso da lição"
+      >
+        <div class="step-bars">
+          <span
+            *ngFor="let d of currentLicao.desafios; let i = index"
+            class="step-bar"
+            [class.is-done]="i < indiceAtual()"
+            [class.is-current]="i === indiceAtual()"
+          ></span>
         </div>
+        <span class="step-label">Desafio {{ indiceAtual() + 1 }}/{{ currentLicao.desafios.length }}</span>
+      </div>
 
-        <!-- Seção de Mini-Explicação e Exemplo Guiado da Lição da API -->
-        <section
-          *ngIf="currentLicao.explicacao || currentLicao.exemploCodigo"
-          class="lesson-intro-card mb-4"
-          aria-labelledby="lesson-intro-heading"
-        >
-          <div class="lesson-intro-header d-flex align-items-center justify-content-between mb-2">
-            <h2 id="lesson-intro-heading" class="lesson-intro-title">Conceito e Exemplo Guiado</h2>
-            <span class="badge bg-light text-dark border">Material Didático</span>
-          </div>
+      <!-- ===== MATERIAL DIDÁTICO ===== -->
+      <div class="intro-grid">
 
-          <!-- Mini-explicação da lição -->
-          <div *ngIf="currentLicao.explicacao" class="lesson-explanation mb-3">
-            <p *ngFor="let paragrafo of currentLicao.explicacao.split('\n\n')" class="mb-2">
-              {{ paragrafo }}
-            </p>
-          </div>
+        <article class="lesson-card">
+          <p class="eyebrow eyebrow-yellow">{{ currentLicao.moduloTitulo }}</p>
+          <h1 class="lesson-title">{{ currentLicao.titulo }}</h1>
 
-          <!-- Exemplo de código comentado com alto contraste -->
-          <div *ngIf="currentLicao.exemploCodigo" class="lesson-example-box mb-3">
-            <div class="example-code-header d-flex justify-content-between align-items-center">
-              <span>Exemplo de código comentado</span>
-            </div>
-            <pre class="example-code font-monospace"><code>{{ currentLicao.exemploCodigo }}</code></pre>
-          </div>
-
-          <!-- Resultado guiado / esperado -->
-          <div *ngIf="currentLicao.exemploResultado" class="lesson-guided-result mb-3">
-            <strong class="d-block mb-1">Resultado esperado / guiado:</strong>
-            <p class="mb-0 text-muted">{{ currentLicao.exemploResultado }}</p>
-          </div>
-
-          <!-- Pré-visualização renderizada para exemplos HTML/CSS -->
-          <div *ngIf="temPreviaExemploLicao()" class="example-preview-container mb-2">
-            <div class="preview-header d-flex justify-content-between align-items-center">
-              <span class="preview-badge">Pré-visualização renderizada</span>
-              <span class="sandbox-tag">iframe sandboxed isolado</span>
-            </div>
-            <iframe
-              class="preview-frame"
-              sandbox=""
-              [srcdoc]="previewExemploLicao()"
-              title="Pré-visualização do exemplo guiado de código"
-              loading="lazy"
-            ></iframe>
-          </div>
-
-          <!-- Aviso de análise estática sem execução JS -->
-          <div *ngIf="isLicaoJavaScript()" class="js-static-notice p-3 rounded border">
-            <span class="badge bg-secondary mb-1">Análise estática JavaScript</span>
-            <p class="small mb-0 text-muted">
-              Os exemplos e desafios de JavaScript são analisados estaticamente com foco em sintaxe ES2023+ e estrutura correta, sem executar código no navegador.
-            </p>
-          </div>
-        </section>
-
-        <!-- Desafio atual -->
-        <ng-container *ngIf="desafioAtual() as desafio">
-          <section class="challenge-card" [attr.aria-label]="'Desafio ' + (indiceAtual() + 1) + ': ' + getDesafioTipoLabel(desafio.tipo)">
-            <div class="d-flex align-items-center gap-2 mb-2">
-              <p class="challenge-type mb-0">
-                {{ getDesafioTipoLabel(desafio.tipo) }}
-              </p>
-              <span *ngIf="desafio.tipo === 'ENCONTRAR_ERRO'" class="badge bg-danger-subtle text-danger border border-danger-subtle">
-                Atenção ao código
-              </span>
-            </div>
-
-            <h2>
-              <code>{{ desafio.enunciado }}</code>
-            </h2>
-
-            <!-- ESCOLHA ÚNICA -->
-            <div
-              *ngIf="desafio.tipo === 'ESCOLHA_UNICA'"
-              class="option-list"
-              role="radiogroup"
-              aria-label="Opções de escolha única"
+          <div class="chips">
+            <span class="chip">Material didático · Conceito e exemplo guiado</span>
+            <span
+              *ngIf="currentLicao.tipo !== 'CONTEUDO'"
+              class="chip"
+              [ngClass]="{ 'chip-project': currentLicao.tipo === 'PROJETO', 'chip-review': currentLicao.tipo === 'REVISAO' }"
             >
+              {{ getLicaoTipoLabel(currentLicao.tipo) }}
+            </span>
+          </div>
+
+          <div *ngIf="currentLicao.explicacao" class="lesson-explanation">
+            <p *ngFor="let paragrafo of currentLicao.explicacao.split('\n\n')">{{ paragrafo }}</p>
+          </div>
+
+          <div *ngIf="currentLicao.exemploCodigo" class="lesson-example-box">
+            <span class="example-code-header">Exemplo de código comentado</span>
+            <pre class="example-code"><code>{{ currentLicao.exemploCodigo }}</code></pre>
+          </div>
+
+          <div *ngIf="isLicaoJavaScript()" class="js-static-notice">
+            <strong>Análise estática JavaScript.</strong>
+            Os exemplos e desafios de JavaScript são analisados estaticamente, sem executar código no navegador.
+          </div>
+        </article>
+
+        <aside class="intro-side">
+          <section *ngIf="currentLicao.exemploResultado || temPreviaExemploLicao()" class="side-card">
+            <p class="eyebrow eyebrow-yellow">Resultado esperado</p>
+            <p *ngIf="currentLicao.exemploResultado" class="side-text">{{ currentLicao.exemploResultado }}</p>
+
+            <ng-container *ngIf="temPreviaExemploLicao()">
+              <p class="preview-caption">Pré-visualização renderizada</p>
+              <iframe
+                class="preview-frame"
+                sandbox=""
+                [srcdoc]="previewExemploLicao()"
+                title="Pré-visualização do exemplo guiado de código"
+                loading="lazy"
+              ></iframe>
+            </ng-container>
+          </section>
+
+          <div class="xp-notice">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" /></svg>
+            <span>Responda o desafio abaixo para ganhar XP.</span>
+          </div>
+        </aside>
+      </div>
+
+      <!-- ===== DESAFIO ===== -->
+      <ng-container *ngIf="desafioAtual() as desafio">
+        <section
+          class="challenge-card"
+          [attr.aria-label]="'Desafio ' + (indiceAtual() + 1) + ': ' + getDesafioTipoLabel(desafio.tipo)"
+        >
+          <div class="challenge-header">
+            <div class="d-flex align-items-center gap-2">
+              <p class="challenge-type mb-0">{{ getDesafioTipoLabel(desafio.tipo) }}</p>
+              <span *ngIf="desafio.tipo === 'ENCONTRAR_ERRO'" class="chip chip-danger">Atenção ao código</span>
+            </div>
+            <span class="chip chip-counter">Desafio {{ indiceAtual() + 1 }}</span>
+          </div>
+
+          <h2 class="challenge-statement">{{ desafio.enunciado }}</h2>
+
+          <!-- ESCOLHA ÚNICA -->
+          <div *ngIf="desafio.tipo === 'ESCOLHA_UNICA'" class="option-list" role="radiogroup" aria-label="Opções de escolha única">
+            <button
+              *ngFor="let opcao of desafio.opcoes; let idx = index"
+              type="button"
+              class="option-card"
+              [class.selected]="respostaAtual() === opcao.id"
+              (click)="selecionarOpcao(opcao.id)"
+              [attr.aria-pressed]="respostaAtual() === opcao.id"
+            >
+              <span class="option-index">{{ idx + 1 }}</span>
+              <code>{{ opcao.texto }}</code>
+            </button>
+          </div>
+
+          <!-- ENCONTRAR ERRO -->
+          <div *ngIf="desafio.tipo === 'ENCONTRAR_ERRO'" role="radiogroup" aria-label="Opções para identificar o erro">
+            <p class="hint-text">Analise as alternativas e selecione a opção que responde ao enunciado:</p>
+            <div class="option-list">
               <button
                 *ngFor="let opcao of desafio.opcoes; let idx = index"
                 type="button"
-                class="option-card"
+                class="option-card option-card-error"
                 [class.selected]="respostaAtual() === opcao.id"
                 (click)="selecionarOpcao(opcao.id)"
                 [attr.aria-pressed]="respostaAtual() === opcao.id"
@@ -191,200 +184,171 @@
                 <code>{{ opcao.texto }}</code>
               </button>
             </div>
+          </div>
 
-            <!-- ENCONTRAR ERRO -->
-            <div
-              *ngIf="desafio.tipo === 'ENCONTRAR_ERRO'"
-              class="finding-error-panel mt-3"
-              role="radiogroup"
-              aria-label="Opções para identificar o erro"
-            >
-              <p class="text-muted small mb-2">
-                Analise cuidadosamente as alternativas e selecione a opção que responde ao enunciado:
-              </p>
-              <div class="option-list">
-                <button
-                  *ngFor="let opcao of desafio.opcoes; let idx = index"
-                  type="button"
-                  class="option-card option-card-error"
-                  [class.selected]="respostaAtual() === opcao.id"
-                  (click)="selecionarOpcao(opcao.id)"
-                  [attr.aria-pressed]="respostaAtual() === opcao.id"
-                >
-                  <span class="option-index error-index">{{ idx + 1 }}</span>
-                  <code>{{ opcao.texto }}</code>
-                </button>
-              </div>
+          <!-- COMPLETAR LACUNAS -->
+          <section
+            *ngIf="desafio.tipo === 'COMPLETAR_LACUNAS' && getBlankExerciseContent(desafio.conteudo) as lacuna"
+            class="blank-exercise d-grid gap-2"
+            aria-labelledby="blank-title"
+          >
+            <h3 id="blank-title" class="visually-hidden">Exercício de preenchimento de lacuna</h3>
+            <p id="blank-instruction" class="mb-1">{{ lacuna.orientacao }}</p>
+            <div id="blank-code" class="blank-snippet" role="group" aria-label="Código com lacuna">
+              <ng-container *ngFor="let parte of partirLacuna(lacuna.codigoInicial)">
+                <span *ngIf="parte.lacuna; else trechoTexto" class="blank-slot" aria-label="lacuna">?????</span>
+                <ng-template #trechoTexto><span class="snippet-text">{{ parte.texto }}</span></ng-template>
+              </ng-container>
             </div>
-
-            <!-- COMPLETAR LACUNAS -->
-            <section
-              *ngIf="
-                desafio.tipo === 'COMPLETAR_LACUNAS' &&
-                getBlankExerciseContent(desafio.conteudo) as lacuna
-              "
-              class="blank-exercise mt-3 d-grid gap-2"
-              aria-labelledby="blank-title"
-            >
-              <h3 id="blank-title" class="visually-hidden">Exercício de preenchimento de lacuna</h3>
-              <p id="blank-instruction" class="mb-1">{{ lacuna.orientacao }}</p>
-              <pre id="blank-code" class="blank-code-block font-monospace"><code>{{ lacuna.codigoInicial }}</code></pre>
-              <label for="blank-answer" class="form-label fw-bold mb-0">Sua resposta para a lacuna:</label>
-              <input
-                id="blank-answer"
-                aria-describedby="blank-instruction blank-code"
-                class="form-control font-monospace"
-                type="text"
-                [value]="getCodigoAtual()"
-                (input)="atualizarRespostaTexto($event)"
-                [disabled]="submitting()"
-                autocomplete="off"
-                autocapitalize="off"
-                spellcheck="false"
-                placeholder="Digite a palavra ou tag que completa a lacuna"
-              />
-            </section>
-
-            <!-- ORDENAÇÃO -->
-            <div *ngIf="desafio.tipo === 'ORDENACAO'" class="ordering-panel">
-              <p class="text-muted small mb-2">
-                Arraste ou use os botões para organizar os blocos na ordem correta:
-              </p>
-              <div
-                cdkDropList
-                class="order-list"
-                (cdkDropListDropped)="drop($event)"
-                aria-label="Lista de blocos para ordenar"
-              >
-                <div
-                  *ngFor="let opcaoId of ordemAtual(); let index = index"
-                  class="order-item"
-                  cdkDrag
-                  [attr.aria-label]="'Bloco ' + (index + 1) + ': ' + getOpcaoTextoPorId(opcaoId)"
-                >
-                  <span class="drag-handle" cdkDragHandle aria-label="Mover bloco">⋮⋮</span>
-                  <code>{{ getOpcaoTextoPorId(opcaoId) }}</code>
-                  <div class="move-controls">
-                    <button
-                      type="button"
-                      class="btn btn-outline-secondary btn-sm"
-                      (click)="moverItem(index, -1)"
-                      [attr.aria-label]="'Subir bloco ' + (index + 1)"
-                    >
-                      ↑
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn-outline-secondary btn-sm"
-                      (click)="moverItem(index, 1)"
-                      [attr.aria-label]="'Descer bloco ' + (index + 1)"
-                    >
-                      ↓
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- ESCRITA DE CÓDIGO -->
-            <section
-              *ngIf="
-                desafio.tipo === 'ESCRITA_CODIGO' && getCodeEditorContent(desafio.conteudo) as editor
-              "
-              class="code-exercise mt-4"
-              aria-labelledby="code-heading"
-            >
-              <div class="code-editor-heading d-flex justify-content-between align-items-center">
-                <label id="code-heading" for="code-answer">
-                  Seu código {{ editor.linguagem.toUpperCase() }}
-                </label>
-                <span class="badge bg-secondary">{{ editor.linguagem.toUpperCase() }}</span>
-              </div>
-              <p id="code-instruction" class="px-3 pt-2 mb-2 text-light-emphasis">{{ editor.orientacao }}</p>
-              <textarea
-                id="code-answer"
-                class="code-editor"
-                [value]="getCodigoAtual()"
-                (input)="atualizarCodigo($event)"
-                [attr.aria-label]="'Código de resposta em ' + editor.linguagem"
-                aria-describedby="code-instruction"
-                [disabled]="submitting()"
-                autocapitalize="off"
-                autocomplete="off"
-                autocorrect="off"
-                spellcheck="false"
-                maxlength="12000"
-                rows="10"
-              ></textarea>
-
-              <!-- Pré-visualização ao vivo para exercícios HTML/CSS -->
-              <div
-                *ngIf="editor.linguagem === 'html' || editor.linguagem === 'css'"
-                class="live-preview-box p-3 border-top border-secondary"
-              >
-                <div class="preview-header d-flex justify-content-between align-items-center mb-2">
-                  <span class="preview-badge">Pré-visualização ao vivo</span>
-                  <span class="sandbox-tag">iframe sandboxed seguro</span>
-                </div>
-                <iframe
-                  class="preview-frame live-preview-frame"
-                  sandbox=""
-                  [srcdoc]="previewExercicioAoVivo()"
-                  title="Pré-visualização ao vivo do código digitado"
-                ></iframe>
-              </div>
-
-              <!-- Aviso de JavaScript estático para exercícios JS -->
-              <div
-                *ngIf="editor.linguagem === 'javascript'"
-                class="js-code-notice p-3 border-top border-secondary text-light-emphasis small"
-              >
-                <strong>Validação estática:</strong> Seu código JavaScript é validado estruturalmente pelo servidor através de análise sintática. Nenhum script é executado no navegador.
-              </div>
-            </section>
+            <label for="blank-answer" class="field-label">Sua resposta para a lacuna:</label>
+            <input
+              id="blank-answer"
+              aria-describedby="blank-instruction blank-code"
+              class="form-control font-monospace"
+              type="text"
+              [value]="getCodigoAtual()"
+              (input)="atualizarRespostaTexto($event)"
+              [disabled]="submitting()"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="Digite a palavra ou tag que completa a lacuna"
+            />
           </section>
 
-          <!-- Banner de feedback (resposta certa ou errada) -->
+          <!-- ORDENAÇÃO -->
+          <div *ngIf="desafio.tipo === 'ORDENACAO'" class="ordering-panel">
+            <p class="hint-text">Arraste ou use os botões para organizar os blocos na ordem correta:</p>
+            <div cdkDropList class="order-list" (cdkDropListDropped)="drop($event)" aria-label="Lista de blocos para ordenar">
+              <div
+                *ngFor="let opcaoId of ordemAtual(); let index = index"
+                class="order-item"
+                cdkDrag
+                [attr.aria-label]="'Bloco ' + (index + 1) + ': ' + getOpcaoTextoPorId(opcaoId)"
+              >
+                <span class="drag-handle" cdkDragHandle aria-label="Mover bloco">⋮⋮</span>
+                <code>{{ getOpcaoTextoPorId(opcaoId) }}</code>
+                <div class="move-controls">
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="moverItem(index, -1)" [attr.aria-label]="'Subir bloco ' + (index + 1)">↑</button>
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="moverItem(index, 1)" [attr.aria-label]="'Descer bloco ' + (index + 1)">↓</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ESCRITA DE CÓDIGO -->
+          <section
+            *ngIf="desafio.tipo === 'ESCRITA_CODIGO' && getCodeEditorContent(desafio.conteudo) as editor"
+            class="code-exercise"
+            aria-labelledby="code-heading"
+          >
+            <div class="code-editor-heading">
+              <label id="code-heading" for="code-answer">Seu código {{ editor.linguagem.toUpperCase() }}</label>
+              <span class="chip">{{ editor.linguagem.toUpperCase() }}</span>
+            </div>
+            <p id="code-instruction" class="code-instruction">{{ editor.orientacao }}</p>
+            <textarea
+              id="code-answer"
+              class="code-editor"
+              [value]="getCodigoAtual()"
+              (input)="atualizarCodigo($event)"
+              [attr.aria-label]="'Código de resposta em ' + editor.linguagem"
+              aria-describedby="code-instruction"
+              [disabled]="submitting()"
+              autocapitalize="off"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+              maxlength="12000"
+              rows="10"
+            ></textarea>
+
+            <div *ngIf="editor.linguagem === 'html' || editor.linguagem === 'css'" class="live-preview-box">
+              <div class="preview-header">
+                <span class="preview-badge">Pré-visualização ao vivo</span>
+                <span class="sandbox-tag">iframe sandboxed seguro</span>
+              </div>
+              <iframe
+                class="preview-frame"
+                sandbox=""
+                [srcdoc]="previewExercicioAoVivo()"
+                title="Pré-visualização ao vivo do código digitado"
+              ></iframe>
+            </div>
+
+            <div *ngIf="editor.linguagem === 'javascript'" class="js-code-notice">
+              <strong>Validação estática:</strong> seu código JavaScript é validado pelo servidor por análise sintática. Nenhum script é executado no navegador.
+            </div>
+          </section>
+
+          <!-- Feedback -->
           <div
             *ngIf="feedback() as feedbackAtual"
-            class="feedback-banner mt-4"
+            class="feedback-banner"
             [ngClass]="{ 'is-success': feedbackAtual.acertou, 'is-error': !feedbackAtual.acertou }"
             role="alert"
             aria-live="polite"
           >
-            <strong>{{
-              feedbackAtual.acertou ? 'Resposta correta!' : 'Resposta incorreta.'
-            }}</strong>
-            <p *ngIf="feedbackAtual.acertou" class="fw-bold text-success">+{{ feedbackAtual.xpGanho }} XP</p>
+            <strong>{{ feedbackAtual.acertou ? 'Resposta correta!' : 'Resposta incorreta.' }}</strong>
+            <p *ngIf="feedbackAtual.acertou" class="xp-gain">+{{ feedbackAtual.xpGanho }} XP</p>
             <p *ngIf="!feedbackAtual.acertou">Revise sua resposta e tente novamente.</p>
             <p *ngIf="feedbackAtual.explicacao">{{ feedbackAtual.explicacao }}</p>
-            <p *ngIf="!feedbackAtual.acertou && feedbackAtual.dica">
-              <strong>Dica:</strong> {{ feedbackAtual.dica }}
-            </p>
+            <p *ngIf="!feedbackAtual.acertou && feedbackAtual.dica"><strong>Dica:</strong> {{ feedbackAtual.dica }}</p>
           </div>
-
-          <!-- Linha de ações -->
-          <div class="action-row d-flex justify-content-between align-items-center mt-4 gap-3">
-            <button
-              type="button"
-              class="btn btn-primary btn-lg"
-              [disabled]="!podeVerificar() || submitting()"
-              (click)="verificarResposta()"
-            >
-              {{ submitting() ? 'Verificando...' : 'Verificar Resposta' }}
-            </button>
-
-            <button
-              *ngIf="feedback()?.acertou"
-              type="button"
-              class="btn btn-success btn-lg"
-              (click)="continuar()"
-            >
-              Continuar
-            </button>
-          </div>
-        </ng-container>
-      </div>
+        </section>
+      </ng-container>
     </ng-template>
   </ng-container>
 </main>
+
+<!-- ===== Barra de ação fixa ===== -->
+<footer *ngIf="!loading() && licao() && !resultadoFinal() && desafioAtual()" class="action-bar">
+  <div class="container lesson-shell d-flex align-items-center justify-content-between gap-3">
+    <span
+      class="action-hint"
+      [class.is-ready]="podeVerificar() && !feedback()?.acertou"
+      [class.is-success]="feedback()?.acertou"
+      aria-live="polite"
+    >
+      <ng-container *ngIf="feedback()?.acertou; else hintPadrao">Mandou bem! Siga para o próximo desafio.</ng-container>
+      <ng-template #hintPadrao>
+        {{ podeVerificar() ? 'Pronto para conferir?' : 'Escolha uma opção para continuar' }}
+      </ng-template>
+    </span>
+
+    <div class="d-flex align-items-center gap-2">
+      <button
+        type="button"
+        class="btn btn-game btn-lg"
+        [disabled]="!podeVerificar() || submitting()"
+        (click)="verificarResposta()"
+      >
+        {{ submitting() ? 'Verificando...' : 'Verificar' }}
+      </button>
+
+      <button *ngIf="feedback()?.acertou" type="button" class="btn btn-continue btn-lg" (click)="continuar()">
+        Continuar
+      </button>
+    </div>
+  </div>
+</footer>
+
+<div *ngIf="confetes().length" class="confetti-layer" aria-hidden="true">
+  <span
+    *ngFor="let c of confetes()"
+    class="confetti-piece"
+    [class.from-right]="c.lado === 'direita'"
+    [style.--dx]="c.dx"
+    [style.--up]="c.subida"
+    [style.--down]="c.queda"
+    [style.--dur]="c.duracao"
+    [style.--delay]="c.atraso"
+    [style.--rot]="c.giro"
+    [style.--cor]="c.cor"
+    [style.--size]="c.tamanho"
+  >
+    <span class="confetti-fall">
+      <span class="confetti-paper" [class.round]="c.redondo"></span>
+    </span>
+  </span>
+</div>
