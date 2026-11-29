@@ -1,17 +1,38 @@
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { AuthService } from '../../services/auth.service';
 import { LicoesService } from '../../services/licoes.service';
 import { RespostaResultado } from '../../models/licao';
+import { prepararPreviewHtml } from './preview-html.util';
 
 interface CodeEditorContent {
   linguagem: 'html' | 'css' | 'javascript';
   orientacao: string;
   codigoInicial: string;
+}
+
+interface Confete {
+  lado: 'esquerda' | 'direita';
+  dx: string;
+  subida: string;
+  queda: string;
+  duracao: string;
+  atraso: string;
+  giro: string;
+  cor: string;
+  tamanho: string;
+  redondo: boolean;
+}
+
+const CORES_CONFETE = ['#ffc83d', '#22c55e', '#2563eb', '#ff5c7a', '#3df0d0', '#c4b5fd', '#ffffff'];
+
+function aleatorio(min: number, max: number): number {
+  return min + Math.random() * (max - min);
 }
 
 interface BlankExerciseContent {
@@ -60,6 +81,7 @@ export class LicaoPageComponent implements OnInit {
   private readonly licoesService = inject(LicoesService);
   private readonly authService = inject(AuthService);
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly licao = this.licoesService.licaoAtual;
   readonly loading = this.licoesService.loading;
@@ -77,6 +99,10 @@ export class LicaoPageComponent implements OnInit {
     xpGanho: number;
     proximaLicaoId: number | null;
   } | null>(null);
+
+  /** Papeizinhos do confete (a animação é feita só com CSS, no template). */
+  readonly confetes = signal<Confete[]>([]);
+  private confeteTimer: ReturnType<typeof setTimeout> | undefined;
 
   readonly desafioAtual = computed(() => {
     const licaoAtual = this.licao();
@@ -135,7 +161,7 @@ export class LicaoPageComponent implements OnInit {
     } else if (modulo.includes('css') || modulo.includes('layout')) {
       doc = this.gerarCssDocumento(licao.exemploCodigo);
     }
-    return this.sanitizer.bypassSecurityTrustHtml(doc);
+    return this.sanitizer.bypassSecurityTrustHtml(prepararPreviewHtml(doc));
   });
 
   readonly previewExercicioAoVivo = computed<SafeHtml>(() => {
@@ -154,12 +180,20 @@ export class LicaoPageComponent implements OnInit {
     } else if (conteudo.linguagem === 'css') {
       doc = this.gerarCssDocumento(codigo);
     }
-    return this.sanitizer.bypassSecurityTrustHtml(doc);
+    return this.sanitizer.bypassSecurityTrustHtml(prepararPreviewHtml(doc));
   });
 
   ngOnInit(): void {
-    const id = Number(this.route.snapshot.paramMap.get('id') ?? 0);
-    this.carregarLicao(id);
+    this.destroyRef.onDestroy(() => clearTimeout(this.confeteTimer));
+
+    // Escuta o parâmetro da rota: ao ir para a "Próxima lição" o componente
+    // é reaproveitado e o ngOnInit não roda de novo.
+    this.route.paramMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        const id = Number(params.get('id') ?? 0);
+        this.carregarLicao(id);
+      });
   }
 
   carregarLicao(id: number): void {
@@ -245,10 +279,38 @@ export class LicaoPageComponent implements OnInit {
     this.licoesService.verificarResposta(desafio.id, payload).subscribe((resultado) => {
       this.feedback.set(resultado);
       this.authService.updateXpTotal(resultado.xpTotal);
+      if (resultado.acertou) {
+        this.dispararConfetes();
+      }
       if (resultado.licao) {
         this.resultadoFinal.set(resultado.licao);
       }
     });
+  }
+
+  /** Gera os papeizinhos; o movimento é todo feito pelo CSS (@keyframes). */
+  dispararConfetes(quantidadePorLado = 60): void {
+    const gerar = (lado: 'esquerda' | 'direita'): Confete[] =>
+      Array.from({ length: quantidadePorLado }, () => {
+        const sentido = lado === 'esquerda' ? 1 : -1;
+        return {
+          lado,
+          dx: `${sentido * aleatorio(18, 62)}vw`,
+          subida: `${-aleatorio(35, 75)}vh`,
+          queda: `${aleatorio(12, 30)}vh`,
+          duracao: `${aleatorio(2.2, 3.4).toFixed(2)}s`,
+          atraso: `${aleatorio(0, 0.25).toFixed(2)}s`,
+          giro: `${Math.round(aleatorio(-720, 720))}deg`,
+          cor: CORES_CONFETE[Math.floor(Math.random() * CORES_CONFETE.length)],
+          tamanho: `${Math.round(aleatorio(7, 13))}px`,
+          redondo: Math.random() < 0.25,
+        };
+      });
+
+    this.confetes.set([...gerar('esquerda'), ...gerar('direita')]);
+
+    clearTimeout(this.confeteTimer);
+    this.confeteTimer = setTimeout(() => this.confetes.set([]), 3800);
   }
 
   continuar(): void {
@@ -320,6 +382,23 @@ export class LicaoPageComponent implements OnInit {
 
   getBlankExerciseContent(value: unknown): BlankExerciseContent | null {
     return isBlankExerciseContent(value) ? value : null;
+  }
+
+  /** Divide o código em trechos de texto e lacunas (marcadas com ___). */
+  partirLacuna(codigo: string): { texto: string; lacuna: boolean }[] {
+    const trechos = codigo.split('___');
+    const partes: { texto: string; lacuna: boolean }[] = [];
+
+    trechos.forEach((texto, indice) => {
+      if (texto) {
+        partes.push({ texto, lacuna: false });
+      }
+      if (indice < trechos.length - 1) {
+        partes.push({ texto: '', lacuna: true });
+      }
+    });
+
+    return partes;
   }
 
   getDesafioTipoLabel(tipo: string): string {
