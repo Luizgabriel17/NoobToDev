@@ -1,59 +1,58 @@
 <header class="topbar">
-  <div class="container d-flex align-items-center justify-content-between py-3">
-    <button type="button" class="btn btn-outline-light btn-sm" (click)="voltarParaTrilha()">
-      ← Voltar à trilha
-    </button>
+  <div class="page topbar-inner">
+    <button type="button" class="back-link" (click)="voltarParaTrilha()">← Voltar à trilha</button>
 
-    <div class="d-flex align-items-center gap-2">
-      <span class="badge bg-light text-dark">XP {{ usuario()?.xpTotal ?? 0 }}</span>
-      <button type="button" class="btn btn-light btn-sm" (click)="sair()">Sair</button>
+    <div class="topbar-actions">
+      <span class="xp-pill"><span class="bolt">⚡</span> XP {{ usuario()?.xpTotal ?? 0 }}</span>
+      <button type="button" class="btn-sair" (click)="sair()">Sair</button>
     </div>
   </div>
 </header>
 
-<main class="container py-4">
-  <div class="page-header mb-4">
+<main class="page">
+  <div class="page-header">
     <p class="eyebrow">Perfil</p>
     <h1>{{ perfil()?.nome || 'Carregando...' }}</h1>
   </div>
 
   <div *ngIf="loading()" class="loading-box">
-    <div class="spinner-border text-primary" role="status" aria-label="Carregando perfil"></div>
+    <div class="spinner-border" role="status" aria-label="Carregando perfil"></div>
     <span>Carregando perfil...</span>
   </div>
 
-  <div *ngIf="error()" class="alert alert-warning" role="alert">
+  <div *ngIf="error()" class="error-box" role="alert">
     {{ error() }}
   </div>
 
-  <section *ngIf="perfil() as dados" class="profile-card">
-    <div class="row g-4 align-items-stretch">
-      <div class="col-lg-4">
-        <div class="profile-summary">
+  <ng-container *ngIf="perfil() as dados">
+    <section class="profile-grid">
+      <div class="card-3d profile-summary">
+        <div class="avatar-wrap">
           <div class="avatar">{{ dados.nome.charAt(0).toUpperCase() }}</div>
-          <h2>{{ dados.nome }}</h2>
-          <p>{{ dados.email }}</p>
-          <div class="xp-chip">{{ dados.xpTotal }} XP</div>
+          <span class="level-badge">NV {{ nivel() }}</span>
         </div>
+        <h2>{{ dados.nome }}</h2>
+        <p>{{ dados.email }}</p>
+        <div class="xp-chip"><span class="bolt">⚡</span> {{ dados.xpTotal }} XP</div>
       </div>
 
-      <div class="col-lg-8">
+      <div class="right-col">
         <div class="stats-grid">
-          <div class="stat-box">
+          <div class="card-3d stat-box">
             <span class="stat-label">Lições concluídas</span>
             <strong>{{ dados.licoesConcluidas }}</strong>
           </div>
-          <div class="stat-box">
+          <div class="card-3d stat-box">
             <span class="stat-label">Total de lições</span>
             <strong>{{ dados.totalLicoes }}</strong>
           </div>
-          <div class="stat-box">
+          <div class="card-3d stat-box">
             <span class="stat-label">Data de entrada</span>
             <strong>{{ dados.criadoEm | date: 'dd/MM/yyyy' }}</strong>
           </div>
         </div>
 
-        <div class="trilha-progress mt-4">
+        <div class="card-3d trilha-progress">
           <h3>Progresso por trilha</h3>
 
           <div *ngFor="let trilha of dados.trilhas" class="trail-row">
@@ -61,13 +60,28 @@
               <span>{{ trilha.titulo }}</span>
               <strong>{{ trilha.percentual }}%</strong>
             </div>
-            <div class="progress" aria-label="Progresso por trilha">
-              <div class="progress-bar" [style.width.%]="trilha.percentual"></div>
+            <div class="progress-track" aria-label="Progresso por trilha">
+              <div class="progress-fill" [style.width.%]="trilha.percentual"></div>
             </div>
             <small>{{ trilha.concluidas }} de {{ trilha.total }} lições concluídas</small>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <section class="card-3d achievements">
+      <h3>Conquistas</h3>
+      <div class="achievements-grid">
+        <div *ngFor="let c of conquistas()" class="achievement" [class.unlocked]="c.ok">
+          <div class="achievement-icon">
+            <span *ngIf="c.ok">★</span>
+            <svg *ngIf="!c.ok" viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
+              <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Zm3 4a2 2 0 0 1 1 3.73V19h-2v-1.27A2 2 0 0 1 12 14Z"/>
+            </svg>
+          </div>
+          <span>{{ c.titulo }}</span>
+        </div>
+      </div>
+    </section>
+  </ng-container>
 </main>
