@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, OnInit } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 
 import { AuthService } from '../../services/auth.service';
@@ -16,6 +17,7 @@ export class PerfilPageComponent implements OnInit {
   private readonly perfilService = inject(PerfilService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly perfil = this.perfilService.perfil;
   readonly loading = this.perfilService.loading;
@@ -38,7 +40,10 @@ export class PerfilPageComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.perfilService.carregarPerfil().subscribe();
+    this.perfilService
+      .carregarPerfil()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
   }
 
   voltarParaTrilha(): void {

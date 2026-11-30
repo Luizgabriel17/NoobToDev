@@ -107,6 +107,7 @@ npm test
 - [Documentação do backend](docs/backend.md)
 - [Documentação do frontend](docs/frontend.md)
 - [Documentação do banco de dados](docs/banco-de-dados.md)
+- [Guia de deploy na Vercel](docs/deploy-vercel.md)
 
 ## Segurança e configuração
 

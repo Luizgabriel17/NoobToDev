@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../services/auth.service';
@@ -16,6 +17,7 @@ export class TrilhaPageComponent implements OnInit {
   private readonly trilhasService = inject(TrilhasService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly trilhas = this.trilhasService.trilhas;
   readonly loading = this.trilhasService.loading;
@@ -23,7 +25,10 @@ export class TrilhaPageComponent implements OnInit {
   readonly usuario = this.authService.user;
 
   ngOnInit(): void {
-    this.trilhasService.carregarTrilhas().subscribe();
+    this.trilhasService
+      .carregarTrilhas()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe();
   }
 
   logout(): void {

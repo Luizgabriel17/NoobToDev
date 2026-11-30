@@ -111,6 +111,18 @@ describe('DesafiosService', () => {
       data: { xpTotal: { increment: 10 } },
       select: { xpTotal: true },
     });
+    expect(transaction.tentativa.findMany).toHaveBeenCalledWith({
+      where: {
+        usuarioId: 7,
+        desafioId: { in: [desafioId] },
+        acertou: true,
+      },
+      distinct: ['desafioId'],
+      select: {
+        desafioId: true,
+        acertou: true,
+      },
+    });
     expect(resposta).toMatchObject({
       acertou: true,
       xpGanho: 10,
@@ -179,6 +191,8 @@ describe('DesafiosService', () => {
       licao: null,
     });
     expect(resposta).not.toHaveProperty('respostaCorreta');
+    expect(transaction.tentativa.findFirst).not.toHaveBeenCalled();
+    expect(transaction.tentativa.findMany).not.toHaveBeenCalled();
     expect(transaction.progressoLicao.upsert).toHaveBeenCalledWith(
       expect.objectContaining({
         create: expect.objectContaining({ status: 'DISPONIVEL' }),

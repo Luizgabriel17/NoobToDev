@@ -3,7 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Prisma, Usuario } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -18,21 +18,21 @@ export class UsersService {
     const senhaHash = await bcrypt.hash(dto.senha, 10);
 
     try {
-      const usuario = await this.prisma.usuario.create({
+      return await this.prisma.usuario.create({
         data: {
           nome: dto.nome.trim(),
           email,
           senhaHash,
           ...(dto.papel ? { papel: dto.papel } : {}),
         },
+        select: this.publicFields,
       });
-      return this.publico(usuario);
     } catch (error) {
       this.throwForKnownUserError(error);
     }
   }
 
-  findAll() {
+  async findAll() {
     return this.prisma.usuario.findMany({
       select: this.publicFields,
       orderBy: { id: 'asc' },
@@ -60,11 +60,11 @@ export class UsersService {
     };
 
     try {
-      const usuario = await this.prisma.usuario.update({
+      return await this.prisma.usuario.update({
         where: { id },
         data,
+        select: this.publicFields,
       });
-      return this.publico(usuario);
     } catch (error) {
       this.throwForKnownUserError(error, id);
     }
@@ -72,8 +72,10 @@ export class UsersService {
 
   async remove(id: number) {
     try {
-      const usuario = await this.prisma.usuario.delete({ where: { id } });
-      return this.publico(usuario);
+      return await this.prisma.usuario.delete({
+        where: { id },
+        select: this.publicFields,
+      });
     } catch (error) {
       this.throwForKnownUserError(error, id);
     }
@@ -88,11 +90,6 @@ export class UsersService {
     criadoEm: true,
     atualizadoEm: true,
   } satisfies Prisma.UsuarioSelect;
-
-  private publico(usuario: Usuario) {
-    const { senhaHash: _senhaHash, ...publico } = usuario;
-    return publico;
-  }
 
   private throwForKnownUserError(error: unknown, id?: number): never {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {

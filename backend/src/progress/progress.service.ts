@@ -92,7 +92,7 @@ export class ProgressService {
         modulo: { select: { ordem: true } },
         progressos: {
           where: { usuarioId },
-          select: { status: true, xpGanho: true },
+          select: { status: true },
         },
       },
       orderBy: [{ modulo: { ordem: 'asc' } }, { ordem: 'asc' }],

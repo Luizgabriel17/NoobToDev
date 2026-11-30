@@ -28,7 +28,7 @@ export class LessonsService {
     }
   }
 
-  findAll() {
+  async findAll() {
     return this.prisma.licao.findMany({
       orderBy: [{ moduloId: 'asc' }, { ordem: 'asc' }],
     });

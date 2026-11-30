@@ -19,11 +19,24 @@ export class PrismaService
       .replace(/^\[|\]$/g, '')
       .toLowerCase();
     const isLocalDatabase = ['localhost', '127.0.0.1', '::1'].includes(hostname);
+    const forcedAdapter = config
+      .get<string>('DATABASE_ADAPTER')
+      ?.trim()
+      .toLowerCase();
+    const usePgAdapter =
+      forcedAdapter === 'pg' || (forcedAdapter !== 'neon' && isLocalDatabase);
+
+    const poolConfig = {
+      connectionString,
+      max: process.env.VERCEL ? 5 : 10,
+      idleTimeoutMillis: 30_000,
+      connectionTimeoutMillis: 10_000,
+    };
 
     super({
-      adapter: isLocalDatabase
-        ? new PrismaPg({ connectionString })
-        : new PrismaNeon({ connectionString }),
+      adapter: usePgAdapter
+        ? new PrismaPg(poolConfig)
+        : new PrismaNeon(poolConfig),
     });
   }
 

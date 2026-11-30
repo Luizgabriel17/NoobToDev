@@ -16,7 +16,7 @@ export class LicoesController {
   constructor(private readonly licoes: LicoesService) {}
 
   @Get(':id')
-  findOne(
+  async findOne(
     @Param(
       'id',
       new ParseIntPipe({
