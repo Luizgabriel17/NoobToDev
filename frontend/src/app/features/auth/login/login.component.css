@@ -27,7 +27,7 @@
   gap: 4rem;
 }
 
-/* ---------- Lado esquerdo ---------- */
+
 .hero {
   max-width: 500px;
 }
@@ -37,7 +37,7 @@
   width: 100px;
   max-width: 100%;
   height: auto;
-  margin: 0 0 1rem -1.5rem; /* o negativo compensa a margem vazia da própria imagem */
+  margin: 0 0 1rem -1.5rem;
 }
 
 .hero-title {
@@ -46,7 +46,7 @@
   line-height: 1.1;
   font-weight: 700;
   color: #fff;
-  -webkit-text-stroke: 1px #fff; /* deixa o título mais gordinho */
+  -webkit-text-stroke: 1px #fff;
 }
 
 .hero-subtitle {
@@ -82,7 +82,6 @@
 .chip-icon.xp { color: var(--yellow); }
 .chip-icon.star { color: #2dd4bf; }
 
-/* ---------- Card ---------- */
 .auth-card {
   width: 100%;
   background: linear-gradient(180deg, #201d5c 0%, #1c1a52 100%);
@@ -178,7 +177,6 @@
   text-decoration: underline;
 }
 
-/* ---------- Responsivo ---------- */
 @media (max-width: 960px) {
   .auth-shell {
     padding: 1.5rem;

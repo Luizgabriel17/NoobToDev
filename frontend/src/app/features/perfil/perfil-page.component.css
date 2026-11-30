@@ -24,7 +24,6 @@
   padding: 0 3rem;
 }
 
-/* ---------- Topbar ---------- */
 .topbar {
   background: var(--bg-dark);
   border-bottom: 4px solid var(--card-border);
@@ -87,7 +86,6 @@
   color: var(--yellow);
 }
 
-/* ---------- Cabeçalho ---------- */
 .page-header {
   margin-bottom: 1.5rem;
 }
@@ -109,7 +107,6 @@
   -webkit-text-stroke: 1px #fff;
 }
 
-/* ---------- Card base (efeito 3D) ---------- */
 .card-3d {
   background: var(--card-bg);
   border: 3px solid var(--card-border);
@@ -117,7 +114,6 @@
   box-shadow: 0 5px 0 var(--card-shadow);
 }
 
-/* ---------- Grid principal ---------- */
 .profile-grid {
   display: grid;
   grid-template-columns: 332px 1fr;
@@ -132,7 +128,6 @@
   gap: 1.5rem;
 }
 
-/* ---------- Resumo do usuário ---------- */
 .profile-summary {
   padding: 2rem 1.5rem;
   display: flex;
@@ -199,7 +194,6 @@
   font-size: 0.9rem;
 }
 
-/* ---------- Estatísticas ---------- */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -224,7 +218,6 @@
   -webkit-text-stroke: 0.5px #fff;
 }
 
-/* ---------- Progresso ---------- */
 .trilha-progress {
   padding: 1.5rem 1.75rem;
   flex: 1;
@@ -275,7 +268,6 @@ small {
   font-size: 0.85rem;
 }
 
-/* ---------- Conquistas ---------- */
 .achievements {
   padding: 1.5rem 1.75rem 1.75rem;
 }
@@ -314,7 +306,6 @@ small {
   color: #14123c;
 }
 
-/* ---------- Loading / erro ---------- */
 .loading-box,
 .error-box {
   display: flex;
@@ -338,7 +329,6 @@ small {
   color: var(--yellow);
 }
 
-/* ---------- Responsivo ---------- */
 @media (max-width: 960px) {
   .page {
     padding: 0 1.25rem;
