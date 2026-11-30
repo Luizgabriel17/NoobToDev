@@ -22,9 +22,7 @@ Mudei o visual das páginas de login, cadastro e perfil para um tema escuro e co
 
 ## Logo
 
-- Troquei o selo amarelo "NoobToDev" pela logo no login e no cadastro.
-- Removi o fundo branco da imagem (fundo transparente).
-- As letras brancas de "NOOB" sumiam junto com o fundo, então refiz à mão. A letra "B" ficou mais simples que a original.
+- Criei uma logo nova, só com o ícone e com fundo transparente, para encaixar no fundo escuro.
 
 ## Login
 
@@ -54,5 +52,5 @@ No `perfil-page.component.ts` adicionei dois `computed`:
 - HTML e CSS do login
 - HTML e CSS do cadastro
 - `perfil-page.component.html`, `.css` e `.ts`
-- `Logo_Pagina_Site.png`
+- Arquivo da logo nova
 - `index.html` (link da fonte)
