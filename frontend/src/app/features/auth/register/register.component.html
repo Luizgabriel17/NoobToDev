@@ -1,38 +1,78 @@
 <section class="auth-shell">
-  <div class="auth-card">
-    <div class="auth-brand">NoobToDev</div>
-    <p class="eyebrow">Primeiros passos</p>
-    <h1>Criar conta</h1>
+  <div class="auth-layout">
+    <div class="hero">
+      <img class="auth-logo" src="Logo Principal.png" alt="NoobToDev" />
+      <h2 class="hero-title">Sua aventura começa aqui</h2>
+      <p class="hero-subtitle">Três missões para começar:</p>
 
-    <div *ngIf="errorMessage()" class="alert alert-danger" role="alert">
-      {{ errorMessage() }}
+      <ul class="missions">
+        <li class="mission active"><span class="mission-num">1</span> Crie sua conta</li>
+        <li class="mission"><span class="mission-num">2</span> Conclua a primeira lição</li>
+        <li class="mission"><span class="mission-num">3</span> Ganhe seus primeiros XP</li>
+      </ul>
     </div>
 
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <div class="mb-3">
-        <label for="register-nome" class="form-label">Nome</label>
-        <input id="register-nome" type="text" class="form-control" formControlName="nome" placeholder="Seu nome" />
+    <div class="auth-card">
+      <p class="eyebrow">Primeiros passos</p>
+      <h1>Criar conta</h1>
+
+      <div *ngIf="errorMessage()" class="alert alert-danger" role="alert">
+        {{ errorMessage() }}
       </div>
 
-      <div class="mb-3">
-        <label for="register-email" class="form-label">E-mail</label>
-        <input id="register-email" type="email" class="form-control" formControlName="email" placeholder="nome@email.com" />
-      </div>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="mb-3">
+          <label for="register-nome" class="form-label">Nome</label>
+          <input id="register-nome" type="text" class="form-control" formControlName="nome" placeholder="Seu nome" />
+        </div>
 
-      <div class="mb-3">
-        <label for="register-senha" class="form-label">Senha</label>
-        <input id="register-senha" type="password" class="form-control" formControlName="senha" placeholder="Mínimo 6 caracteres" />
-      </div>
+        <div class="mb-3">
+          <label for="register-email" class="form-label">E-mail</label>
+          <input id="register-email" type="email" class="form-control" formControlName="email" placeholder="nome@email.com" />
+        </div>
 
-      <button type="submit" class="btn btn-primary btn-lg w-100" [disabled]="loading() || form.invalid">
-        <span *ngIf="loading()">Criando conta...</span>
-        <span *ngIf="!loading()">Cadastrar</span>
-      </button>
-    </form>
+        <div class="mb-3">
+          <label for="register-senha" class="form-label">Senha</label>
+          <div class="password-field">
+            <input
+              id="register-senha"
+              [type]="showPassword() ? 'text' : 'password'"
+              class="form-control password-input"
+              formControlName="senha"
+              placeholder="Mínimo 6 caracteres"
+            />
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-label]="showPassword() ? 'Ocultar senha' : 'Mostrar senha'"
+              [attr.aria-pressed]="showPassword()"
+              [title]="showPassword() ? 'Ocultar senha' : 'Mostrar senha'"
+            >
+              <svg *ngIf="!showPassword()" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <svg *ngIf="showPassword()" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                <line x1="2" x2="22" y1="2" y2="22" />
+              </svg>
+            </button>
+          </div>
+        </div>
 
-    <p class="auth-switch">
-      Já possui conta?
-      <a routerLink="/login">Entrar</a>
-    </p>
+        <button type="submit" class="btn btn-primary btn-lg w-100" [disabled]="loading() || form.invalid">
+          <span *ngIf="loading()">Criando conta...</span>
+          <span *ngIf="!loading()">Cadastrar</span>
+        </button>
+      </form>
+
+      <p class="auth-switch">
+        Já possui conta?
+        <a routerLink="/login">Entrar</a>
+      </p>
+    </div>
   </div>
 </section>

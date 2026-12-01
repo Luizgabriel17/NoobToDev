@@ -1,33 +1,73 @@
 <section class="auth-shell">
-  <div class="auth-card">
-    <div class="auth-brand">NoobToDev</div>
-    <p class="eyebrow">Bem-vindo de volta</p>
-    <h1>Entrar</h1>
+  <div class="auth-layout">
+    <div class="hero">
+      <img class="auth-logo" src="Logo Principal.png" alt="NoobToDev" />
+      <h2 class="hero-title">Suba de nível aprendendo a programar</h2>
+      <p class="hero-subtitle">Complete lições, ganhe XP e destrave cada fase da trilha.</p>
 
-    <div *ngIf="errorMessage()" class="alert alert-danger" role="alert">
-      {{ errorMessage() }}
+      <div class="chips">
+        <span class="chip"><i class="chip-icon xp">⚡</i> Ganhe XP</span>
+        <span class="chip"><i class="chip-icon streak">🔥</i> Sequência diária</span>
+        <span class="chip"><i class="chip-icon star">★</i> Projetos de portfólio</span>
+      </div>
     </div>
 
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <div class="mb-3">
-        <label for="login-email" class="form-label">E-mail</label>
-        <input id="login-email" type="email" class="form-control" formControlName="email" placeholder="nome@email.com" />
+    <div class="auth-card">
+      <p class="eyebrow">Bem-vindo de volta</p>
+      <h1>Entrar</h1>
+
+      <div *ngIf="errorMessage()" class="alert alert-danger" role="alert">
+        {{ errorMessage() }}
       </div>
 
-      <div class="mb-3">
-        <label for="login-senha" class="form-label">Senha</label>
-        <input id="login-senha" type="password" class="form-control" formControlName="senha" placeholder="Sua senha" />
-      </div>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="mb-3">
+          <label for="login-email" class="form-label">E-mail</label>
+          <input id="login-email" type="email" class="form-control" formControlName="email" placeholder="nome@email.com" />
+        </div>
 
-      <button type="submit" class="btn btn-primary btn-lg w-100" [disabled]="loading() || form.invalid">
-        <span *ngIf="loading()">Entrando...</span>
-        <span *ngIf="!loading()">Entrar</span>
-      </button>
-    </form>
+        <div class="mb-3">
+          <label for="login-senha" class="form-label">Senha</label>
+          <div class="password-field">
+            <input
+              id="login-senha"
+              [type]="showPassword() ? 'text' : 'password'"
+              class="form-control password-input"
+              formControlName="senha"
+              placeholder="Sua senha"
+            />
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-label]="showPassword() ? 'Ocultar senha' : 'Mostrar senha'"
+              [attr.aria-pressed]="showPassword()"
+              [title]="showPassword() ? 'Ocultar senha' : 'Mostrar senha'"
+            >
+              <svg *ngIf="!showPassword()" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <svg *ngIf="showPassword()" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                <line x1="2" x2="22" y1="2" y2="22" />
+              </svg>
+            </button>
+          </div>
+        </div>
 
-    <p class="auth-switch">
-      Ainda não tem conta?
-      <a routerLink="/register">Cadastre-se</a>
-    </p>
+        <button type="submit" class="btn btn-primary btn-lg w-100" [disabled]="loading() || form.invalid">
+          <span *ngIf="loading()">Entrando...</span>
+          <span *ngIf="!loading()">Entrar</span>
+        </button>
+      </form>
+
+      <p class="auth-switch">
+
+        <a routerLink="/register">Cadastre-se</a>
+      </p>
+    </div>
   </div>
 </section>

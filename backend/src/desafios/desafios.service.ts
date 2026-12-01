@@ -81,12 +81,14 @@ export class DesafiosService {
         await transaction.$queryRaw<Array<{ id: number }>>`
         SELECT id FROM usuarios WHERE id = ${usuarioId} FOR UPDATE
       `;
-        const acertouAntes = Boolean(
-          await transaction.tentativa.findFirst({
-            where: { usuarioId, desafioId, acertou: true },
-            select: { id: true },
-          }),
-        );
+        const acertouAntes = evaluation.acertou
+          ? Boolean(
+              await transaction.tentativa.findFirst({
+                where: { usuarioId, desafioId, acertou: true },
+                select: { id: true },
+              }),
+            )
+          : false;
         const xpGanho = this.progress.shouldGrantXp(
           evaluation.acertou,
           acertouAntes,
@@ -103,30 +105,37 @@ export class DesafiosService {
           },
         });
 
-        const challengeIds = desafio.licao.desafios.map(({ id }) => id);
-        const tentativasDaLicao = await transaction.tentativa.findMany({
-          where: {
-            usuarioId,
-            desafioId: { in: challengeIds },
-          },
-          select: {
-            desafioId: true,
-            acertou: true,
-          },
-        });
-        const answeredChallengeIds = tentativasDaLicao
-          .filter(({ acertou }) => acertou)
-          .map(({ desafioId: id }) => id);
-        const concluida = this.progress.isLessonCompleted(
-          challengeIds,
-          answeredChallengeIds,
-        );
         const progressRecord = await transaction.progressoLicao.findUnique({
           where: {
             usuarioId_licaoId: { usuarioId, licaoId: desafio.licao.id },
           },
           select: { status: true, xpGanho: true, concluidaEm: true },
         });
+
+        const challengeIds = desafio.licao.desafios.map(({ id }) => id);
+        const shouldCheckCompletion =
+          evaluation.acertou ||
+          progressRecord?.status === StatusLicao.CONCLUIDA;
+        const tentativasDaLicao = shouldCheckCompletion
+          ? await transaction.tentativa.findMany({
+              where: {
+                usuarioId,
+                desafioId: { in: challengeIds },
+                acertou: true,
+              },
+              distinct: ['desafioId'],
+              select: {
+                desafioId: true,
+                acertou: true,
+              },
+            })
+          : [];
+        const answeredChallengeIds = tentativasDaLicao
+          .filter(({ acertou }) => acertou)
+          .map(({ desafioId: id }) => id);
+        const concluida = shouldCheckCompletion
+          ? this.progress.isLessonCompleted(challengeIds, answeredChallengeIds)
+          : false;
         const status =
           concluida || progressRecord?.status === StatusLicao.CONCLUIDA
             ? StatusLicao.CONCLUIDA
@@ -158,11 +167,7 @@ export class DesafiosService {
           data: { xpTotal: { increment: xpGanho } },
           select: { xpTotal: true },
         });
-        const acertos = new Set(
-          tentativasDaLicao
-            .filter(({ acertou }) => acertou)
-            .map(({ desafioId: id }) => id),
-        ).size;
+        const acertos = new Set(answeredChallengeIds).size;
 
         return {
           xpTotal: usuario.xpTotal,

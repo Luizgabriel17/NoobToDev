@@ -40,22 +40,22 @@ export class AdminController {
   constructor(private readonly admin: AdminService) {}
 
   @Get('linguagens')
-  listarLinguagens() {
+  async listarLinguagens() {
     return this.admin.listarLinguagens();
   }
 
   @Get('linguagens/:id')
-  buscarLinguagem(@Param('id', idPipe) id: number) {
+  async buscarLinguagem(@Param('id', idPipe) id: number) {
     return this.admin.buscarLinguagem(id);
   }
 
   @Post('linguagens')
-  criarLinguagem(@Body() dto: CreateLinguagemDto) {
+  async criarLinguagem(@Body() dto: CreateLinguagemDto) {
     return this.admin.criarLinguagem(dto);
   }
 
   @Patch('linguagens/:id')
-  atualizarLinguagem(
+  async atualizarLinguagem(
     @Param('id', idPipe) id: number,
     @Body() dto: UpdateLinguagemDto,
   ) {
@@ -63,27 +63,27 @@ export class AdminController {
   }
 
   @Delete('linguagens/:id')
-  excluirLinguagem(@Param('id', idPipe) id: number) {
+  async excluirLinguagem(@Param('id', idPipe) id: number) {
     return this.admin.excluirLinguagem(id);
   }
 
   @Get('trilhas')
-  listarTrilhas() {
+  async listarTrilhas() {
     return this.admin.listarTrilhas();
   }
 
   @Get('trilhas/:id')
-  buscarTrilha(@Param('id', idPipe) id: number) {
+  async buscarTrilha(@Param('id', idPipe) id: number) {
     return this.admin.buscarTrilha(id);
   }
 
   @Post('trilhas')
-  criarTrilha(@Body() dto: CreateTrilhaDto) {
+  async criarTrilha(@Body() dto: CreateTrilhaDto) {
     return this.admin.criarTrilha(dto);
   }
 
   @Patch('trilhas/:id')
-  atualizarTrilha(
+  async atualizarTrilha(
     @Param('id', idPipe) id: number,
     @Body() dto: UpdateTrilhaDto,
   ) {
@@ -91,27 +91,27 @@ export class AdminController {
   }
 
   @Delete('trilhas/:id')
-  excluirTrilha(@Param('id', idPipe) id: number) {
+  async excluirTrilha(@Param('id', idPipe) id: number) {
     return this.admin.excluirTrilha(id);
   }
 
   @Get('modulos')
-  listarModulos() {
+  async listarModulos() {
     return this.admin.listarModulos();
   }
 
   @Get('modulos/:id')
-  buscarModulo(@Param('id', idPipe) id: number) {
+  async buscarModulo(@Param('id', idPipe) id: number) {
     return this.admin.buscarModulo(id);
   }
 
   @Post('modulos')
-  criarModulo(@Body() dto: CreateModuloDto) {
+  async criarModulo(@Body() dto: CreateModuloDto) {
     return this.admin.criarModulo(dto);
   }
 
   @Patch('modulos/:id')
-  atualizarModulo(
+  async atualizarModulo(
     @Param('id', idPipe) id: number,
     @Body() dto: UpdateModuloDto,
   ) {
@@ -119,27 +119,27 @@ export class AdminController {
   }
 
   @Delete('modulos/:id')
-  excluirModulo(@Param('id', idPipe) id: number) {
+  async excluirModulo(@Param('id', idPipe) id: number) {
     return this.admin.excluirModulo(id);
   }
 
   @Get('licoes')
-  listarLicoes() {
+  async listarLicoes() {
     return this.admin.listarLicoes();
   }
 
   @Get('licoes/:id')
-  buscarLicao(@Param('id', idPipe) id: number) {
+  async buscarLicao(@Param('id', idPipe) id: number) {
     return this.admin.buscarLicao(id);
   }
 
   @Post('licoes')
-  criarLicao(@Body() dto: CreateLicaoDto) {
+  async criarLicao(@Body() dto: CreateLicaoDto) {
     return this.admin.criarLicao(dto);
   }
 
   @Patch('licoes/:id')
-  atualizarLicao(
+  async atualizarLicao(
     @Param('id', idPipe) id: number,
     @Body() dto: UpdateLicaoDto,
   ) {
@@ -147,27 +147,27 @@ export class AdminController {
   }
 
   @Delete('licoes/:id')
-  excluirLicao(@Param('id', idPipe) id: number) {
+  async excluirLicao(@Param('id', idPipe) id: number) {
     return this.admin.excluirLicao(id);
   }
 
   @Get('desafios')
-  listarDesafios() {
+  async listarDesafios() {
     return this.admin.listarDesafios();
   }
 
   @Get('desafios/:id')
-  buscarDesafio(@Param('id', idPipe) id: number) {
+  async buscarDesafio(@Param('id', idPipe) id: number) {
     return this.admin.buscarDesafio(id);
   }
 
   @Post('desafios')
-  criarDesafio(@Body() dto: CreateDesafioDto) {
+  async criarDesafio(@Body() dto: CreateDesafioDto) {
     return this.admin.criarDesafio(dto);
   }
 
   @Patch('desafios/:id')
-  atualizarDesafio(
+  async atualizarDesafio(
     @Param('id', idPipe) id: number,
     @Body() dto: UpdateDesafioDto,
   ) {
@@ -175,7 +175,7 @@ export class AdminController {
   }
 
   @Delete('desafios/:id')
-  excluirDesafio(@Param('id', idPipe) id: number) {
+  async excluirDesafio(@Param('id', idPipe) id: number) {
     return this.admin.excluirDesafio(id);
   }
 }

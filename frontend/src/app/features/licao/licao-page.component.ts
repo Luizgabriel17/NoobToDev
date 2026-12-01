@@ -4,6 +4,7 @@ import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
+import { switchMap } from 'rxjs';
 
 import { AuthService } from '../../services/auth.service';
 import { LicoesService } from '../../services/licoes.service';
@@ -189,23 +190,37 @@ export class LicaoPageComponent implements OnInit {
     // Escuta o parâmetro da rota: ao ir para a "Próxima lição" o componente
     // é reaproveitado e o ngOnInit não roda de novo.
     this.route.paramMap
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((params) => {
-        const id = Number(params.get('id') ?? 0);
-        this.carregarLicao(id);
+      .pipe(
+        switchMap((params) => {
+          const id = Number(params.get('id') ?? 0);
+          return this.licoesService.carregarLicao(id);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () => {
+          this.indiceAtual.set(0);
+          this.feedback.set(null);
+          this.resultadoFinal.set(null);
+          this.respostaAtual.set(this.respostaInicial());
+        },
+        error: () => undefined,
       });
   }
 
   carregarLicao(id: number): void {
-    this.licoesService.carregarLicao(id).subscribe({
-      next: () => {
-        this.indiceAtual.set(0);
-        this.feedback.set(null);
-        this.resultadoFinal.set(null);
-        this.respostaAtual.set(this.respostaInicial());
-      },
-      error: () => undefined,
-    });
+    this.licoesService
+      .carregarLicao(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.indiceAtual.set(0);
+          this.feedback.set(null);
+          this.resultadoFinal.set(null);
+          this.respostaAtual.set(this.respostaInicial());
+        },
+        error: () => undefined,
+      });
   }
 
   selecionarOpcao(opcaoId: number): void {
@@ -255,7 +270,7 @@ export class LicaoPageComponent implements OnInit {
   verificarResposta(): void {
     const desafio = this.desafioAtual();
     const resposta = this.respostaAtual();
-    if (!desafio || !this.podeVerificar()) {
+    if (!desafio || !this.podeVerificar() || this.submitting()) {
       return;
     }
 
@@ -276,7 +291,10 @@ export class LicaoPageComponent implements OnInit {
       return;
     }
 
-    this.licoesService.verificarResposta(desafio.id, payload).subscribe((resultado) => {
+    this.licoesService
+      .verificarResposta(desafio.id, payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((resultado) => {
       this.feedback.set(resultado);
       this.authService.updateXpTotal(resultado.xpTotal);
       if (resultado.acertou) {

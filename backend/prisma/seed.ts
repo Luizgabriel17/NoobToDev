@@ -1978,8 +1978,7 @@ async function seedAdmin() {
 }
 
 async function main() {
-  await seedContent();
-  await seedAdmin();
+  await Promise.all([seedContent(), seedAdmin()]);
 }
 
 main()

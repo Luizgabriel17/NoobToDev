@@ -20,7 +20,7 @@ export class DesafiosController {
 
   @Post(':id/respostas')
   @HttpCode(200)
-  responder(
+  async responder(
     @Param(
       'id',
       new ParseIntPipe({

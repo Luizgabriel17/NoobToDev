@@ -8,7 +8,7 @@ export class PerfilController {
   constructor(private readonly perfil: PerfilService) {}
 
   @Get()
-  findOne(@Req() req: { user: { id: number } }) {
+  async findOne(@Req() req: { user: { id: number } }) {
     return this.perfil.findOne(req.user.id);
   }
 }

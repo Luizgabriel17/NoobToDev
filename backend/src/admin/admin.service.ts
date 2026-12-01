@@ -34,7 +34,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export class AdminService {
   constructor(private readonly prisma: PrismaService) {}
 
-  listarLinguagens() {
+  async listarLinguagens() {
     return this.prisma.linguagem.findMany({ orderBy: { id: 'asc' } });
   }
 
@@ -85,7 +85,7 @@ export class AdminService {
     );
   }
 
-  listarTrilhas() {
+  async listarTrilhas() {
     return this.prisma.trilha.findMany({
       include: { linguagem: true },
       orderBy: [{ linguagemId: 'asc' }, { ordem: 'asc' }],
@@ -144,7 +144,7 @@ export class AdminService {
     );
   }
 
-  listarModulos() {
+  async listarModulos() {
     return this.prisma.modulo.findMany({
       include: { trilha: true },
       orderBy: [{ trilhaId: 'asc' }, { ordem: 'asc' }],
@@ -201,7 +201,7 @@ export class AdminService {
     );
   }
 
-  listarLicoes() {
+  async listarLicoes() {
     return this.prisma.licao.findMany({
       include: { modulo: true },
       orderBy: [{ moduloId: 'asc' }, { ordem: 'asc' }],
@@ -273,7 +273,7 @@ export class AdminService {
     );
   }
 
-  listarDesafios() {
+  async listarDesafios() {
     return this.prisma.desafio.findMany({
       include: { opcoes: true, licao: true },
       orderBy: [{ licaoId: 'asc' }, { ordem: 'asc' }],
@@ -568,11 +568,17 @@ export class AdminService {
     progressWhere: Prisma.ProgressoLicaoWhereInput,
     attemptWhere: Prisma.TentativaWhereInput,
   ) {
-    const [progressos, tentativas] = await Promise.all([
-      this.prisma.progressoLicao.count({ where: progressWhere }),
-      this.prisma.tentativa.count({ where: attemptWhere }),
+    const [progresso, tentativa] = await Promise.all([
+      this.prisma.progressoLicao.findFirst({
+        where: progressWhere,
+        select: { id: true },
+      }),
+      this.prisma.tentativa.findFirst({
+        where: attemptWhere,
+        select: { id: true },
+      }),
     ]);
-    if (progressos > 0 || tentativas > 0) {
+    if (progresso || tentativa) {
       throw new ConflictException(
         'O conteúdo não pode ser removido porque já possui progresso ou tentativas.',
       );

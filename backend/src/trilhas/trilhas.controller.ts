@@ -8,7 +8,7 @@ export class TrilhasController {
   constructor(private readonly trilhas: TrilhasService) {}
 
   @Get()
-  findAll(@Req() req: { user: { id: number } }) {
+  async findAll(@Req() req: { user: { id: number } }) {
     return this.trilhas.findAll(req.user.id);
   }
 }

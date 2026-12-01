@@ -1,10 +1,14 @@
 {
   "name": "frontend",
   "version": "0.0.0",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "vercel-build": "ng build && node scripts/set-api-url.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "vitest run",
     "test:watch": "vitest"
