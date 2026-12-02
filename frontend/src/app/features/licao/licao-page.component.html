@@ -1,16 +1,16 @@
 <header class="lesson-topbar">
   <div class="container lesson-shell d-flex align-items-center justify-content-between gap-3 py-3">
     <button type="button" class="back-link" (click)="voltarParaTrilha()">
-      <span class="back-arrow" aria-hidden="true">←</span>
       Voltar à trilha
     </button>
 
     <div class="d-flex align-items-center gap-2">
       <span class="xp-pill">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" /></svg>
-        XP {{ usuario()?.xpTotal ?? 0 }}
+        <span class="label">XP total</span>
+        <strong>{{ usuario()?.xpTotal ?? 0 }}</strong>
       </span>
-      <button type="button" class="btn btn-sair btn-sm" (click)="sair()">Sair</button>
+        <button type="button" class="back-link" (click)="sair()">Sair</button>
     </div>
   </div>
 </header>
