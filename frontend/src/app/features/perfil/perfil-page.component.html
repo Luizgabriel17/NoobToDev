@@ -1,10 +1,11 @@
 <header class="topbar">
   <div class="page topbar-inner">
-    <button type="button" class="back-link" (click)="voltarParaTrilha()">← Voltar à trilha</button>
+    <button type="button" class="back-link" (click)="voltarParaTrilha()">
+      Voltar à trilha
+    </button>
 
     <div class="topbar-actions">
-      <span class="xp-pill"><span class="bolt">⚡</span> XP {{ usuario()?.xpTotal ?? 0 }}</span>
-      <button type="button" class="btn-sair" (click)="sair()">Sair</button>
+      <button type="button" class="btn btn-game btn-sm" (click)="sair()">Sair</button>
     </div>
   </div>
 </header>

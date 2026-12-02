@@ -39,15 +39,34 @@
 }
 
 .back-link {
-  background: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 1rem 0.45rem 0.8rem;
+  background: #ffc83d;
   border: none;
-  padding: 0;
+  border-radius: 12px;
+  box-shadow: 0 4px 0 #d98e1f;
+  color: #1b1840;
   font-family: inherit;
+  font-size: 0.85rem;
   font-weight: 700;
-  font-size: 0.95rem;
-  color: #7dd3fc;
-  text-decoration: underline;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.back-link:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 #d98e1f;
+}
+
+.back-link:hover .back-arrow { transform: translateX(-2px); }
+
+.back-link:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #d98e1f;
 }
 
 .topbar-actions {
@@ -71,15 +90,31 @@
   font-size: 0.9rem;
 }
 
-.btn-sair {
+.btn.btn-game {
+  background: #ffc83d;
+  color: #1b1840;
+  border: none;
+  border-radius: 12px;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  cursor: pointer;
-  transition: background 0.15s;
+  box-shadow: 0 4px 0 #d98e1f;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
 }
 
-.btn-sair:hover {
-  background: #38339a;
+.btn.btn-game:hover {
+  background: #ffc83d;
+  color: #1b1840;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 #d98e1f;
+}
+
+.btn.btn-game:active {
+  background: #ffc83d;
+  color: #1b1840;
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #d98e1f;
 }
 
 .bolt {
