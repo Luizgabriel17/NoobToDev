@@ -6,11 +6,12 @@
 
     <div class="d-flex align-items-center gap-2">
       <span class="xp-pill">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" />
+        </svg>
         <span class="label">XP total</span>
         <strong>{{ usuario()?.xpTotal ?? 0 }}</strong>
       </span>
-        <button type="button" class="back-link" (click)="sair()">Sair</button>
     </div>
   </div>
 </header>
@@ -26,7 +27,8 @@
   <ng-container *ngIf="!loading() && licao() as currentLicao">
 
     <!-- ===== Resultado final ===== -->
-    <div *ngIf="resultadoFinal(); else desafioTemplate" class="result-card" role="region" aria-label="Resultado da lição">
+    <div *ngIf="resultadoFinal(); else desafioTemplate" class="result-card" role="region"
+      aria-label="Resultado da lição">
       <span class="result-badge">Resultado</span>
       <h1>Lição concluída</h1>
       <p class="summary-text">
@@ -46,12 +48,8 @@
 
       <div class="d-flex flex-wrap gap-3 justify-content-center mt-4">
         <button type="button" class="btn btn-game btn-lg" (click)="voltarParaTrilha()">Voltar à trilha</button>
-        <button
-          *ngIf="resultadoFinal()?.proximaLicaoId"
-          type="button"
-          class="btn btn-ghost btn-lg"
-          (click)="continuar()"
-        >
+        <button *ngIf="resultadoFinal()?.proximaLicaoId" type="button" class="btn btn-ghost btn-lg"
+          (click)="continuar()">
           Próxima lição
         </button>
       </div>
@@ -61,21 +59,11 @@
     <ng-template #desafioTemplate>
 
       <!-- Progresso em segmentos -->
-      <div
-        class="step-progress"
-        role="progressbar"
-        [attr.aria-valuenow]="indiceAtual() + 1"
-        aria-valuemin="1"
-        [attr.aria-valuemax]="currentLicao.desafios.length"
-        aria-label="Progresso da lição"
-      >
+      <div class="step-progress" role="progressbar" [attr.aria-valuenow]="indiceAtual() + 1" aria-valuemin="1"
+        [attr.aria-valuemax]="currentLicao.desafios.length" aria-label="Progresso da lição">
         <div class="step-bars">
-          <span
-            *ngFor="let d of currentLicao.desafios; let i = index"
-            class="step-bar"
-            [class.is-done]="i < indiceAtual()"
-            [class.is-current]="i === indiceAtual()"
-          ></span>
+          <span *ngFor="let d of currentLicao.desafios; let i = index" class="step-bar"
+            [class.is-done]="i < indiceAtual()" [class.is-current]="i === indiceAtual()"></span>
         </div>
         <span class="step-label">Desafio {{ indiceAtual() + 1 }}/{{ currentLicao.desafios.length }}</span>
       </div>
@@ -89,11 +77,8 @@
 
           <div class="chips">
             <span class="chip">Material didático · Conceito e exemplo guiado</span>
-            <span
-              *ngIf="currentLicao.tipo !== 'CONTEUDO'"
-              class="chip"
-              [ngClass]="{ 'chip-project': currentLicao.tipo === 'PROJETO', 'chip-review': currentLicao.tipo === 'REVISAO' }"
-            >
+            <span *ngIf="currentLicao.tipo !== 'CONTEUDO'" class="chip"
+              [ngClass]="{ 'chip-project': currentLicao.tipo === 'PROJETO', 'chip-review': currentLicao.tipo === 'REVISAO' }">
               {{ getLicaoTipoLabel(currentLicao.tipo) }}
             </span>
           </div>
@@ -120,18 +105,15 @@
 
             <ng-container *ngIf="temPreviaExemploLicao()">
               <p class="preview-caption">Pré-visualização renderizada</p>
-              <iframe
-                class="preview-frame"
-                sandbox=""
-                [srcdoc]="previewExemploLicao()"
-                title="Pré-visualização do exemplo guiado de código"
-                loading="lazy"
-              ></iframe>
+              <iframe class="preview-frame" sandbox="" [srcdoc]="previewExemploLicao()"
+                title="Pré-visualização do exemplo guiado de código" loading="lazy"></iframe>
             </ng-container>
           </section>
 
           <div class="xp-notice">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" />
+            </svg>
             <span>Responda o desafio abaixo para ganhar XP.</span>
           </div>
         </aside>
@@ -139,10 +121,8 @@
 
       <!-- ===== DESAFIO ===== -->
       <ng-container *ngIf="desafioAtual() as desafio">
-        <section
-          class="challenge-card"
-          [attr.aria-label]="'Desafio ' + (indiceAtual() + 1) + ': ' + getDesafioTipoLabel(desafio.tipo)"
-        >
+        <section class="challenge-card"
+          [attr.aria-label]="'Desafio ' + (indiceAtual() + 1) + ': ' + getDesafioTipoLabel(desafio.tipo)">
           <div class="challenge-header">
             <div class="d-flex align-items-center gap-2">
               <p class="challenge-type mb-0">{{ getDesafioTipoLabel(desafio.tipo) }}</p>
@@ -154,15 +134,11 @@
           <h2 class="challenge-statement">{{ desafio.enunciado }}</h2>
 
           <!-- ESCOLHA ÚNICA -->
-          <div *ngIf="desafio.tipo === 'ESCOLHA_UNICA'" class="option-list" role="radiogroup" aria-label="Opções de escolha única">
-            <button
-              *ngFor="let opcao of desafio.opcoes; let idx = index"
-              type="button"
-              class="option-card"
-              [class.selected]="respostaAtual() === opcao.id"
-              (click)="selecionarOpcao(opcao.id)"
-              [attr.aria-pressed]="respostaAtual() === opcao.id"
-            >
+          <div *ngIf="desafio.tipo === 'ESCOLHA_UNICA'" class="option-list" role="radiogroup"
+            aria-label="Opções de escolha única">
+            <button *ngFor="let opcao of desafio.opcoes; let idx = index" type="button" class="option-card"
+              [class.selected]="respostaAtual() === opcao.id" (click)="selecionarOpcao(opcao.id)"
+              [attr.aria-pressed]="respostaAtual() === opcao.id">
               <span class="option-index">{{ idx + 1 }}</span>
               <code>{{ opcao.texto }}</code>
             </button>
@@ -172,14 +148,9 @@
           <div *ngIf="desafio.tipo === 'ENCONTRAR_ERRO'" role="radiogroup" aria-label="Opções para identificar o erro">
             <p class="hint-text">Analise as alternativas e selecione a opção que responde ao enunciado:</p>
             <div class="option-list">
-              <button
-                *ngFor="let opcao of desafio.opcoes; let idx = index"
-                type="button"
-                class="option-card option-card-error"
-                [class.selected]="respostaAtual() === opcao.id"
-                (click)="selecionarOpcao(opcao.id)"
-                [attr.aria-pressed]="respostaAtual() === opcao.id"
-              >
+              <button *ngFor="let opcao of desafio.opcoes; let idx = index" type="button"
+                class="option-card option-card-error" [class.selected]="respostaAtual() === opcao.id"
+                (click)="selecionarOpcao(opcao.id)" [attr.aria-pressed]="respostaAtual() === opcao.id">
                 <span class="option-index">{{ idx + 1 }}</span>
                 <code>{{ opcao.texto }}</code>
               </button>
@@ -187,108 +158,76 @@
           </div>
 
           <!-- COMPLETAR LACUNAS -->
-          <section
-            *ngIf="desafio.tipo === 'COMPLETAR_LACUNAS' && getBlankExerciseContent(desafio.conteudo) as lacuna"
-            class="blank-exercise d-grid gap-2"
-            aria-labelledby="blank-title"
-          >
+          <section *ngIf="desafio.tipo === 'COMPLETAR_LACUNAS' && getBlankExerciseContent(desafio.conteudo) as lacuna"
+            class="blank-exercise d-grid gap-2" aria-labelledby="blank-title">
             <h3 id="blank-title" class="visually-hidden">Exercício de preenchimento de lacuna</h3>
             <p id="blank-instruction" class="mb-1">{{ lacuna.orientacao }}</p>
             <div id="blank-code" class="blank-snippet" role="group" aria-label="Código com lacuna">
               <ng-container *ngFor="let parte of partirLacuna(lacuna.codigoInicial)">
-                <span *ngIf="parte.lacuna; else trechoTexto" class="blank-slot" aria-label="lacuna">?????</span>
+                <span *ngIf="parte.lacuna; else trechoTexto" class="blank-slot"
+                  [class.is-filled]="getCodigoAtual().trim().length > 0"
+                  [attr.aria-label]="getCodigoAtual().trim() ? null : 'lacuna'">{{ getCodigoAtual().trim() }}</span>
                 <ng-template #trechoTexto><span class="snippet-text">{{ parte.texto }}</span></ng-template>
               </ng-container>
             </div>
             <label for="blank-answer" class="field-label">Sua resposta para a lacuna:</label>
-            <input
-              id="blank-answer"
-              aria-describedby="blank-instruction blank-code"
-              class="form-control font-monospace"
-              type="text"
-              [value]="getCodigoAtual()"
-              (input)="atualizarRespostaTexto($event)"
-              [disabled]="submitting()"
-              autocomplete="off"
-              autocapitalize="off"
-              spellcheck="false"
-              placeholder="Digite a palavra ou tag que completa a lacuna"
-            />
+            <input id="blank-answer" aria-describedby="blank-instruction blank-code" class="form-control font-monospace"
+              type="text" [value]="getCodigoAtual()" (input)="atualizarRespostaTexto($event)" [disabled]="submitting()"
+              autocomplete="off" autocapitalize="off" spellcheck="false"
+              placeholder="Digite a palavra ou tag que completa a lacuna" />
           </section>
 
           <!-- ORDENAÇÃO -->
           <div *ngIf="desafio.tipo === 'ORDENACAO'" class="ordering-panel">
             <p class="hint-text">Arraste ou use os botões para organizar os blocos na ordem correta:</p>
-            <div cdkDropList class="order-list" (cdkDropListDropped)="drop($event)" aria-label="Lista de blocos para ordenar">
-              <div
-                *ngFor="let opcaoId of ordemAtual(); let index = index"
-                class="order-item"
-                cdkDrag
-                [attr.aria-label]="'Bloco ' + (index + 1) + ': ' + getOpcaoTextoPorId(opcaoId)"
-              >
+            <div cdkDropList class="order-list" (cdkDropListDropped)="drop($event)"
+              aria-label="Lista de blocos para ordenar">
+              <div *ngFor="let opcaoId of ordemAtual(); let index = index" class="order-item" cdkDrag
+                [attr.aria-label]="'Bloco ' + (index + 1) + ': ' + getOpcaoTextoPorId(opcaoId)">
                 <span class="drag-handle" cdkDragHandle aria-label="Mover bloco">⋮⋮</span>
                 <code>{{ getOpcaoTextoPorId(opcaoId) }}</code>
                 <div class="move-controls">
-                  <button type="button" class="btn btn-ghost btn-sm" (click)="moverItem(index, -1)" [attr.aria-label]="'Subir bloco ' + (index + 1)">↑</button>
-                  <button type="button" class="btn btn-ghost btn-sm" (click)="moverItem(index, 1)" [attr.aria-label]="'Descer bloco ' + (index + 1)">↓</button>
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="moverItem(index, -1)"
+                    [attr.aria-label]="'Subir bloco ' + (index + 1)">↑</button>
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="moverItem(index, 1)"
+                    [attr.aria-label]="'Descer bloco ' + (index + 1)">↓</button>
                 </div>
               </div>
             </div>
           </div>
 
           <!-- ESCRITA DE CÓDIGO -->
-          <section
-            *ngIf="desafio.tipo === 'ESCRITA_CODIGO' && getCodeEditorContent(desafio.conteudo) as editor"
-            class="code-exercise"
-            aria-labelledby="code-heading"
-          >
+          <section *ngIf="desafio.tipo === 'ESCRITA_CODIGO' && getCodeEditorContent(desafio.conteudo) as editor"
+            class="code-exercise" aria-labelledby="code-heading">
             <div class="code-editor-heading">
               <label id="code-heading" for="code-answer">Seu código {{ editor.linguagem.toUpperCase() }}</label>
               <span class="chip">{{ editor.linguagem.toUpperCase() }}</span>
             </div>
             <p id="code-instruction" class="code-instruction">{{ editor.orientacao }}</p>
-            <textarea
-              id="code-answer"
-              class="code-editor"
-              [value]="getCodigoAtual()"
-              (input)="atualizarCodigo($event)"
-              [attr.aria-label]="'Código de resposta em ' + editor.linguagem"
-              aria-describedby="code-instruction"
-              [disabled]="submitting()"
-              autocapitalize="off"
-              autocomplete="off"
-              autocorrect="off"
-              spellcheck="false"
-              maxlength="12000"
-              rows="10"
-            ></textarea>
+            <textarea id="code-answer" class="code-editor" [value]="getCodigoAtual()" (input)="atualizarCodigo($event)"
+              [attr.aria-label]="'Código de resposta em ' + editor.linguagem" aria-describedby="code-instruction"
+              [disabled]="submitting()" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"
+              maxlength="12000" rows="10"></textarea>
 
             <div *ngIf="editor.linguagem === 'html' || editor.linguagem === 'css'" class="live-preview-box">
               <div class="preview-header">
                 <span class="preview-badge">Pré-visualização ao vivo</span>
                 <span class="sandbox-tag">iframe sandboxed seguro</span>
               </div>
-              <iframe
-                class="preview-frame"
-                sandbox=""
-                [srcdoc]="previewExercicioAoVivo()"
-                title="Pré-visualização ao vivo do código digitado"
-              ></iframe>
+              <iframe class="preview-frame" sandbox="" [srcdoc]="previewExercicioAoVivo()"
+                title="Pré-visualização ao vivo do código digitado"></iframe>
             </div>
 
             <div *ngIf="editor.linguagem === 'javascript'" class="js-code-notice">
-              <strong>Validação estática:</strong> seu código JavaScript é validado pelo servidor por análise sintática. Nenhum script é executado no navegador.
+              <strong>Validação estática:</strong> seu código JavaScript é validado pelo servidor por análise sintática.
+              Nenhum script é executado no navegador.
             </div>
           </section>
 
           <!-- Feedback -->
-          <div
-            *ngIf="feedback() as feedbackAtual"
-            class="feedback-banner"
-            [ngClass]="{ 'is-success': feedbackAtual.acertou, 'is-error': !feedbackAtual.acertou }"
-            role="alert"
-            aria-live="polite"
-          >
+          <div *ngIf="feedback() as feedbackAtual" class="feedback-banner"
+            [ngClass]="{ 'is-success': feedbackAtual.acertou, 'is-error': !feedbackAtual.acertou }" role="alert"
+            aria-live="polite">
             <strong>{{ feedbackAtual.acertou ? 'Resposta correta!' : 'Resposta incorreta.' }}</strong>
             <p *ngIf="feedbackAtual.acertou" class="xp-gain">+{{ feedbackAtual.xpGanho }} XP</p>
             <p *ngIf="!feedbackAtual.acertou">Revise sua resposta e tente novamente.</p>
@@ -304,12 +243,8 @@
 <!-- ===== Barra de ação fixa ===== -->
 <footer *ngIf="!loading() && licao() && !resultadoFinal() && desafioAtual()" class="action-bar">
   <div class="container lesson-shell d-flex align-items-center justify-content-between gap-3">
-    <span
-      class="action-hint"
-      [class.is-ready]="podeVerificar() && !feedback()?.acertou"
-      [class.is-success]="feedback()?.acertou"
-      aria-live="polite"
-    >
+    <span class="action-hint" [class.is-ready]="podeVerificar() && !feedback()?.acertou"
+      [class.is-success]="feedback()?.acertou" aria-live="polite">
       <ng-container *ngIf="feedback()?.acertou; else hintPadrao">Mandou bem! Siga para o próximo desafio.</ng-container>
       <ng-template #hintPadrao>
         {{ podeVerificar() ? 'Pronto para conferir?' : 'Escolha uma opção para continuar' }}
@@ -317,12 +252,8 @@
     </span>
 
     <div class="d-flex align-items-center gap-2">
-      <button
-        type="button"
-        class="btn btn-game btn-lg"
-        [disabled]="!podeVerificar() || submitting()"
-        (click)="verificarResposta()"
-      >
+      <button *ngIf="!feedback()?.acertou" type="button" class="btn btn-game btn-lg"
+        [disabled]="!podeVerificar() || submitting()" (click)="verificarResposta()">
         {{ submitting() ? 'Verificando...' : 'Verificar' }}
       </button>
 
@@ -334,19 +265,9 @@
 </footer>
 
 <div *ngIf="confetes().length" class="confetti-layer" aria-hidden="true">
-  <span
-    *ngFor="let c of confetes()"
-    class="confetti-piece"
-    [class.from-right]="c.lado === 'direita'"
-    [style.--dx]="c.dx"
-    [style.--up]="c.subida"
-    [style.--down]="c.queda"
-    [style.--dur]="c.duracao"
-    [style.--delay]="c.atraso"
-    [style.--rot]="c.giro"
-    [style.--cor]="c.cor"
-    [style.--size]="c.tamanho"
-  >
+  <span *ngFor="let c of confetes()" class="confetti-piece" [class.from-right]="c.lado === 'direita'"
+    [style.--dx]="c.dx" [style.--up]="c.subida" [style.--down]="c.queda" [style.--dur]="c.duracao"
+    [style.--delay]="c.atraso" [style.--rot]="c.giro" [style.--cor]="c.cor" [style.--size]="c.tamanho">
     <span class="confetti-fall">
       <span class="confetti-paper" [class.round]="c.redondo"></span>
     </span>
