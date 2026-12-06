@@ -345,15 +345,18 @@
 }
 
 /* projeto */
-.lesson-node.is-project .lesson-node-circle {
-  background: var(--nt-purple);
-  color: var(--nt-purple-light);
-  box-shadow: 0 6px 0 var(--nt-purple-dark);
-}
-
-.lesson-node.is-project .node-icon {
+/* ícone grande da estrela só quando o projeto ainda não foi concluído */
+.lesson-node.is-project:not(.is-completed) .node-icon {
   width: 40px;
   height: 40px;
+}
+
+/* revisão e projeto concluídos: mesmo destaque verde das outras lições */
+.lesson-node.is-completed.is-review .lesson-node-circle,
+.lesson-node.is-completed.is-project .lesson-node-circle {
+  background: var(--nt-green);
+  color: #fff;
+  box-shadow: 0 6px 0 var(--nt-green-dark);
 }
 
 /* textos */

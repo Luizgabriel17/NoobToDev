@@ -96,7 +96,7 @@
         >
           <span class="lesson-node-circle" aria-hidden="true">
             <!-- estrela: projetos -->
-            <svg *ngIf="licao.tipo === 'PROJETO'" class="node-icon" viewBox="0 0 24 24">
+            <svg *ngIf="licao.tipo === 'PROJETO' && licao.status !== 'CONCLUIDA'" class="node-icon" viewBox="0 0 24 24">
               <polygon points="12 3 14.6 9 21 9.6 16.2 13.8 17.6 20 12 16.8 6.4 20 7.8 13.8 3 9.6 9.4 9" />
             </svg>
 
@@ -107,7 +107,7 @@
             </svg>
 
             <!-- check: concluída -->
-            <svg *ngIf="licao.tipo !== 'PROJETO' && licao.status === 'CONCLUIDA'" class="node-icon" viewBox="0 0 24 24">
+            <svg *ngIf="licao.status === 'CONCLUIDA'" class="node-icon" viewBox="0 0 24 24">
               <path d="M5 12.5l4.5 4.5L19 7.5" />
             </svg>
 
