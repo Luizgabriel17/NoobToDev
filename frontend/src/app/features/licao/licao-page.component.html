@@ -252,8 +252,8 @@
     </span>
 
     <div class="d-flex align-items-center gap-2">
-      <button type="button" class="btn btn-game btn-lg" [disabled]="!podeVerificar() || submitting()"
-        (click)="verificarResposta()">
+      <button *ngIf="!feedback()?.acertou" type="button" class="btn btn-game btn-lg"
+        [disabled]="!podeVerificar() || submitting()" (click)="verificarResposta()">
         {{ submitting() ? 'Verificando...' : 'Verificar' }}
       </button>
 
