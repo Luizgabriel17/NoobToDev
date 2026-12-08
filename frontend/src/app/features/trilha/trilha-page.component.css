@@ -36,15 +36,16 @@
   border-bottom: 2px solid var(--nt-card-border);
 }
 
-.brand-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.4rem 1.1rem;
-  border-radius: 999px;
-  background: var(--nt-yellow);
-  color: #1b1840;
-  font-weight: 700;
-  box-shadow: 0 3px 0 var(--nt-yellow-dark);
+.brand-logo {
+  display: block;
+  height: 52px;
+  width: auto;
+}
+
+@media (max-width: 576px) {
+  .brand-logo {
+    height: 40px;
+  }
 }
 
 .btn.btn-game {
